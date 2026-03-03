@@ -1,0 +1,76 @@
+
+            const phone = "212616970672";
+            
+            document.querySelectorAll('.order-cat-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const categoryCard = e.target.closest('.menu-category');
+                    const catTitle = categoryCard.querySelector('.bg-primary').innerText.trim();
+                    const items = categoryCard.querySelectorAll('.menu-item');
+                    
+                    let orderDetails = [];
+                    let total = 0;
+
+                    items.forEach(item => {
+                        // Check if it's a simple item or has sub-items (like Pizza)
+                        const subItems = item.querySelectorAll('.sub-item');
+                        
+                        if(subItems.length > 0) {
+                            // Handle Pizza sizes
+                            const baseName = item.querySelector('.item-name').innerText;
+                            subItems.forEach(sub => {
+                                const input = sub.querySelector('input');
+                                const val = parseInt(input.value) || 0;
+                                if(val > 0) {
+                                    const size = sub.querySelector('.size-name').innerText.replace('Taille ', '');
+                                    const price = parseInt(sub.querySelector('.item-price').dataset.price);
+                                    orderDetails.push(`- ${val}x ${baseName} (${size}) : ${price * val} DH`);
+                                    total += price * val;
+                                }
+                            });
+                        } else {
+                            // Handle normal items
+                            const input = item.querySelector('input');
+                            if(input) {
+                                const val = parseInt(input.value) || 0;
+                                if(val > 0) {
+                                    const name = item.querySelector('.item-name').innerText;
+                                    const price = parseInt(item.querySelector('.item-price').dataset.price);
+                                    orderDetails.push(`- ${val}x ${name} : ${price * val} DH`);
+                                    total += price * val;
+                                }
+                            }
+                        }
+                    });
+
+                    if(orderDetails.length > 0) {
+                        const intro = `Bonjour City Meal, je veux commander depuis la catégorie *${catTitle}* :`;
+                        const textMsg = `${intro}\n\n${orderDetails.join('\n')}\n\n*Total : ${total} DH*`;
+                        const url = `https://wa.me/${phone}?text=${encodeURIComponent(textMsg)}`;
+                        window.open(url, '_blank');
+                    } else {
+                        // Soft alert using a visual cue
+                        const originalText = btn.innerHTML;
+                        btn.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Sélectionnez un article`;
+                        btn.classList.replace('text-primary', 'text-red-500');
+                        btn.classList.replace('border-primary/50', 'border-red-500/50');
+                        setTimeout(() => {
+                            btn.innerHTML = originalText;
+                            btn.classList.replace('text-red-500', 'text-primary');
+                            btn.classList.replace('border-red-500/50', 'border-primary/50');
+                        }, 2000);
+                    }
+                });
+            });
+        });
+
+        // Global Hero Button Order (Just opens WA with pre-filled intro as requested)
+        function orderNowGlobal() {
+            const phone = "212616970672";
+            const textMsg = "Bonjour City Meal, je veux commander :";
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(textMsg)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
+```
